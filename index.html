@@ -63,9 +63,19 @@
       position: relative;
       width: min(100vw, 56.25dvh);
       height: min(177.78vw, 100dvh);
-      background-image: url('assets/background/shell.png');
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
+      background-color: #161b22;
+      overflow: hidden;
+    }
+
+    /* Image de contour du boîtier en arrière-plan */
+    .console-shell-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 1;
+      pointer-events: none;
     }
 
     .status-overlay {
@@ -78,6 +88,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 0 1%;
+      z-index: 2;
     }
 
     .stat-group {
@@ -121,6 +132,7 @@
       padding: 2%;
       border-radius: 4px;
       transition: filter 0.3s ease;
+      z-index: 2;
     }
 
     .lcd-screen.night {
@@ -165,7 +177,6 @@
       object-fit: contain;
       image-rendering: pixelated;
       background: transparent;
-      /* Fondu progressif doux avant les bords de l'image pour supprimer la ligne/cadre */
       -webkit-mask-image: radial-gradient(ellipse 56% 56% at 50% 52%, #000 48%, rgba(0, 0, 0, 0) 86%);
       mask-image: radial-gradient(ellipse 56% 56% at 50% 52%, #000 48%, rgba(0, 0, 0, 0) 86%);
     }
@@ -224,6 +235,7 @@
       background: transparent;
       border: none;
       cursor: pointer;
+      z-index: 3;
     }
 
     .hw-btn:active {
@@ -243,6 +255,13 @@
   </div>
 
   <div class="console-wrapper">
+    <img
+      class="console-shell-img"
+      src="assets/background/shell.jpg"
+      alt="Contour Tamagotchi"
+      onerror="document.getElementById('toast').textContent = 'SHELL.JPG INTROUVABLE';"
+    />
+
     <div class="status-overlay">
       <div class="stat-group" id="hunger-hearts"></div>
       <div class="stat-group" id="happy-hearts"></div>
