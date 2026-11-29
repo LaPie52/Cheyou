@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0d1117" />
-  <title>Tamagotchi Rétro</title>
+  <title>Tamagotchi Cheyou (Heure CA)</title>
   <style>
     :root {
       --lcd-bg: #889b7c;
-      --hud-pill-bg: rgba(216, 222, 246, 0.94);
+      --hud-pill-bg: #d9dff5;
     }
 
     * {
@@ -29,7 +29,6 @@
       overflow: hidden;
     }
 
-    /* Écran d'accueil visible dès le chargement (4 secondes) */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -97,17 +96,18 @@
       pointer-events: none;
     }
 
+    /* Jauges placées sous les titres FAIM :, BONHEUR : et ÉNERGIE : */
     .status-overlay {
       position: absolute;
-      top: 23.6%;
-      left: 20.5%;
-      width: 59%;
-      height: 2.8%;
+      top: 26.2%;
+      left: 21.4%;
+      width: 57.2%;
+      height: 3.1%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 2%;
-      z-index: 2;
+      gap: 2.2%;
+      z-index: 4;
       pointer-events: none;
     }
 
@@ -117,12 +117,15 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 2px;
+      gap: 1px;
+      padding: 0 2px;
       background: var(--hud-pill-bg);
-      border-radius: 5px;
-      font-size: clamp(9px, 2.2vw, 13px);
+      border: 1px solid rgba(29, 30, 44, 0.35);
+      border-radius: 4px;
+      font-size: clamp(7.5px, 1.75vw, 10.5px);
       font-weight: bold;
       line-height: 1;
+      overflow: hidden;
     }
 
     .heart-full { color: #e63946; }
@@ -134,15 +137,16 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 0 4%;
+      padding: 0 3px;
       background: var(--hud-pill-bg);
-      border-radius: 5px;
+      border: 1px solid rgba(29, 30, 44, 0.35);
+      border-radius: 4px;
     }
 
     .energy-bar {
       width: 100%;
       height: 62%;
-      border: 1.5px solid #1d1e2c;
+      border: 1px solid #1d1e2c;
       background: #eef1f7;
       display: flex;
       padding: 1px;
@@ -175,8 +179,12 @@
       z-index: 3;
     }
 
+    .lcd-screen.ca-night {
+      filter: brightness(0.84) contrast(1.08);
+    }
+
     .lcd-screen.night {
-      filter: brightness(0.45) contrast(1.2);
+      filter: brightness(0.55) contrast(1.18);
     }
 
     .menu-bar {
@@ -216,14 +224,49 @@
       pointer-events: none;
     }
 
+    .clock-ca {
+      position: absolute;
+      top: 5%;
+      left: 6%;
+      font-size: clamp(8.5px, 2.1vw, 11px);
+      font-weight: bold;
+      color: #1a2414;
+      background: rgba(255, 255, 255, 0.25);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
     .sprite-stage img {
-      width: 94%;
-      height: 94%;
+      width: 96%;
+      height: 96%;
       object-fit: contain;
       image-rendering: pixelated;
       background: transparent;
-      -webkit-mask-image: radial-gradient(ellipse 56% 56% at 50% 52%, #000 48%, rgba(0, 0, 0, 0) 86%);
-      mask-image: radial-gradient(ellipse 56% 56% at 50% 52%, #000 48%, rgba(0, 0, 0, 0) 86%);
+      -webkit-mask-image: radial-gradient(ellipse 74% 74% at 50% 52%, #000 56%, rgba(0, 0, 0, 0) 94%);
+      mask-image: radial-gradient(ellipse 74% 74% at 50% 52%, #000 56%, rgba(0, 0, 0, 0) 94%);
+    }
+
+    .poop-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .poop-item {
+      position: absolute;
+      font-size: clamp(12px, 3.5vw, 18px);
+      filter: grayscale(100%) contrast(220%);
+      animation: poopBob 1.2s infinite steps(2);
+    }
+
+    .poop-0 { bottom: 8%; left: 8%; }
+    .poop-1 { bottom: 10%; right: 10%; }
+    .poop-2 { bottom: 26%; left: 12%; }
+    .poop-3 { bottom: 28%; right: 14%; }
+
+    @keyframes poopBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
     }
 
     .mood-badge {
@@ -264,18 +307,22 @@
 
     .status-toast {
       text-align: center;
-      font-size: clamp(10px, 2.7vw, 14px);
+      font-size: clamp(9.5px, 2.5vw, 13px);
       font-weight: bold;
       color: #1a2414;
       height: 13%;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
+    /* Boutons A / B / C recadrés */
     .hw-btn {
       position: absolute;
-      width: 16.5%;
-      height: 9.5%;
+      width: 14.5%;
+      height: 8.2%;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.08);
       border: 1.5px solid rgba(255, 255, 255, 0.35);
@@ -291,9 +338,9 @@
       transform: scale(0.92);
     }
 
-    #btn-a { top: 72.0%; left: 25.8%; }
-    #btn-b { top: 75.5%; left: 41.8%; }
-    #btn-c { top: 71.8%; left: 58.5%; }
+    #btn-a { top: 70.6%; left: 26.8%; }
+    #btn-b { top: 74.2%; left: 42.7%; }
+    #btn-c { top: 70.6%; left: 58.6%; }
 
     .reset-btn {
       position: fixed;
@@ -315,7 +362,6 @@
 
   <button type="button" class="reset-btn" id="btn-reset" title="Réinitialiser la partie">↻ Reset</button>
 
-  <!-- Écran d'accueil (4 secondes) -->
   <div class="splash-screen" id="splash">
     <img
       id="splash-img"
@@ -324,7 +370,7 @@
       onload="handleSplashImgLoad()"
       onerror="handleSplashImgError()"
     />
-    <div class="splash-hint" id="splash-hint">BIENVENUE...</div>
+    <div class="splash-hint" id="splash-hint">BIENVENUE CHEYOU...</div>
     <button type="button" class="splash-skip" id="btn-skip-splash">Entrer</button>
   </div>
 
@@ -348,13 +394,15 @@
       <div class="menu-bar" id="menu-bar">
         <div class="menu-item active" data-index="0" title="Nourrir">🍖</div>
         <div class="menu-item" data-index="1" title="Jouer">🎾</div>
-        <div class="menu-item" data-index="2" title="Laver">🚿</div>
+        <div class="menu-item" data-index="2" title="Laver / Caca">🚿</div>
         <div class="menu-item" data-index="3" title="Soigner">💊</div>
         <div class="menu-item" data-index="4" title="Dormir">💤</div>
       </div>
 
       <div class="sprite-stage">
-        <img id="pet-sprite" class="anim-bounce" src="assets/frames/normal.png" alt="Chienne Tamagotchi" />
+        <div class="clock-ca" id="clock-ca">CA --:--</div>
+        <img id="pet-sprite" class="anim-bounce" src="assets/frames/normal.png" alt="Chienne Cheyou" />
+        <div class="poop-layer" id="poop-layer"></div>
         <div class="mood-badge" id="mood-badge"></div>
       </div>
 
@@ -367,27 +415,101 @@
   </div>
 
   <script>
+    const CANADA_TZ = 'America/Toronto';
+
+    function getCanadaTimeParts(date = new Date()) {
+      const parts = new Intl.DateTimeFormat('fr-CA', {
+        timeZone: CANADA_TZ,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(date);
+
+      const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 12);
+      const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
+      return {
+        hour,
+        minute,
+        formatted: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+      };
+    }
+
+    function isCanadaNightTime(date = new Date()) {
+      const { hour } = getCanadaTimeParts(date);
+      return hour >= 21 || hour < 7;
+    }
+
+    function updateCanadaClockDisplay() {
+      const ca = getCanadaTimeParts(new Date());
+      const el = document.getElementById('clock-ca');
+      if (el) {
+        el.textContent = `CA ${ca.formatted}`;
+      }
+    }
+
     const splashEl = document.getElementById('splash');
     const splashHint = document.getElementById('splash-hint');
     let splashClosed = false;
+    let barkAudio = null;
+    let barkStarted = false;
 
     function handleSplashImgLoad() {
-      splashHint.textContent = 'BIENVENUE !';
+      if (!barkStarted) {
+        splashHint.textContent = 'BIENVENUE CHEYOU !';
+      }
     }
 
     function handleSplashImgError() {
       splashHint.textContent = 'Erreur : fichier assets/accueil/Cheyou.png non chargé';
     }
 
-    function closeSplash() {
-      if (splashClosed) return;
-      splashClosed = true;
+    function tryPlayBarkAudio() {
+      if (barkStarted) return;
+      try {
+        if (!barkAudio) {
+          barkAudio = new Audio('assets/accueil/aboiements.wav');
+          barkAudio.preload = 'auto';
+        }
+        const playPromise = barkAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              barkStarted = true;
+              if (!splashClosed) {
+                splashHint.textContent = 'BIENVENUE CHEYOU !';
+              }
+            })
+            .catch(() => {
+              if (!splashClosed) {
+                splashHint.textContent = 'Touchez l’écran pour activer le son';
+              }
+            });
+        } else {
+          barkStarted = true;
+        }
+      } catch (e) {}
+    }
+
+    function stopBarkAudio() {
       try {
         if (barkAudio) {
           barkAudio.pause();
           barkAudio.currentTime = 0;
         }
       } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', tryPlayBarkAudio);
+    tryPlayBarkAudio();
+
+    ['pointerdown', 'touchstart', 'click'].forEach((evtName) => {
+      document.addEventListener(evtName, tryPlayBarkAudio, { once: true, capture: true, passive: true });
+    });
+
+    function closeSplash() {
+      if (splashClosed) return;
+      splashClosed = true;
+      stopBarkAudio();
       splashEl.classList.add('hidden');
       setTimeout(() => {
         if (splashEl && splashEl.parentNode) {
@@ -396,31 +518,10 @@
       }, 350);
     }
 
-    let barkAudio = null;
-    try {
-      barkAudio = new Audio('assets/accueil/aboiements.wav');
-      barkAudio.preload = 'auto';
-      barkAudio.play().catch(() => {
-        splashHint.textContent = 'Touchez "Entrer" pour le son';
-      });
-    } catch (e) {}
-
     document.getElementById('btn-skip-splash').addEventListener('click', (e) => {
       e.stopPropagation();
-      try {
-        if (barkAudio && barkAudio.paused) {
-          barkAudio.play().catch(() => {});
-        }
-      } catch (err) {}
+      tryPlayBarkAudio();
       closeSplash();
-    });
-
-    splashEl.addEventListener('click', () => {
-      try {
-        if (barkAudio && barkAudio.paused) {
-          barkAudio.play().catch(() => {});
-        }
-      } catch (e) {}
     });
 
     setTimeout(closeSplash, 4000);
@@ -510,9 +611,11 @@
 
     function getDefaultState() {
       return {
-        hunger: 3,
-        happiness: 3,
-        energy: 6,
+        hunger: 4,
+        happiness: 4,
+        energy: 7,
+        poopCount: 0,
+        mealsSincePoop: 0,
         isSleeping: false,
         isSick: false,
         lastUpdate: Date.now()
@@ -520,9 +623,10 @@
     }
 
     let state = getDefaultState();
+    let absenceSummary = null;
 
     try {
-      const saved = JSON.parse(localStorage.getItem('tama_dog_moods_v6'));
+      const saved = JSON.parse(localStorage.getItem('tama_cheyou_ca_v2'));
       if (saved && typeof saved === 'object') {
         state = { ...getDefaultState(), ...saved };
       }
@@ -594,8 +698,84 @@
     function saveState() {
       state.lastUpdate = Date.now();
       try {
-        localStorage.setItem('tama_dog_moods_v6', JSON.stringify(state));
+        localStorage.setItem('tama_cheyou_ca_v2', JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function simulateLifeStep(minutes, nowDate = new Date()) {
+      if (minutes <= 0) return { hadPoop: false, fellSick: false };
+
+      let hadPoop = false;
+      let fellSick = false;
+      const caNight = isCanadaNightTime(nowDate);
+      const restingMode = state.isSleeping || caNight;
+
+      const hungerInterval = restingMode ? 30 : 15;
+      const hungerLoss = Math.floor(minutes / hungerInterval);
+      if (hungerLoss > 0) {
+        state.hunger = Math.max(0, state.hunger - hungerLoss);
+      }
+
+      if (state.isSleeping) {
+        const energyGain = Math.floor(minutes / 10);
+        if (energyGain > 0) {
+          state.energy = Math.min(8, state.energy + energyGain);
+        }
+      } else {
+        const energyLoss = Math.floor(minutes / (caNight ? 30 : 20));
+        if (energyLoss > 0) {
+          state.energy = Math.max(0, state.energy - energyLoss);
+        }
+      }
+
+      if (!restingMode) {
+        const poopSteps = Math.floor(minutes / 25);
+        for (let i = 0; i < poopSteps; i++) {
+          if (state.poopCount < 4 && Math.random() < 0.65) {
+            state.poopCount++;
+            hadPoop = true;
+          }
+        }
+      }
+
+      const happyLossSteps = Math.floor(minutes / 20);
+      if (happyLossSteps > 0) {
+        const extraPenalty = state.poopCount > 0 ? 1 : 0;
+        state.happiness = Math.max(0, state.happiness - happyLossSteps * (1 + extraPenalty));
+      }
+
+      if ((state.poopCount >= 3 || state.hunger === 0 || state.energy === 0) && minutes >= 20) {
+        if (!state.isSick && Math.random() < 0.55) {
+          state.isSick = true;
+          fellSick = true;
+        }
+      }
+
+      return { hadPoop, fellSick };
+    }
+
+    function applyOfflineLife() {
+      const nowDate = new Date();
+      const now = nowDate.getTime();
+      const elapsedMs = Math.max(0, now - (state.lastUpdate || now));
+      const elapsedMinutes = Math.floor(elapsedMs / 60000);
+      const ca = getCanadaTimeParts(nowDate);
+
+      if (elapsedMinutes >= 1) {
+        const { hadPoop, fellSick } = simulateLifeStep(elapsedMinutes, nowDate);
+        const hours = Math.floor(elapsedMinutes / 60);
+        const remMins = elapsedMinutes % 60;
+        const durationLabel = hours > 0 ? `${hours}H${remMins > 0 ? remMins + 'M' : ''}` : `${remMins}M`;
+
+        const notes = [`CA ${ca.formatted}`];
+        if (fellSick) notes.push('MALADE');
+        if (hadPoop || state.poopCount > 0) notes.push('CACA');
+        if (state.hunger <= 1) notes.push('FAIM');
+        if (state.isSleeping) notes.push('DORT');
+
+        absenceSummary = `ABS ${durationLabel} • ${notes.join('/')}`;
+      }
+      saveState();
     }
 
     function computePassiveMood() {
@@ -604,8 +784,8 @@
       if (state.isSick) return 'malade';
       if (state.energy <= 1) return 'froid';
       if (state.hunger <= 1) return 'faim';
-      if (state.happiness <= 1) return 'triste';
-      if (state.hunger >= 4 && state.happiness >= 4) return 'heureux';
+      if (state.happiness <= 1 || state.poopCount >= 3) return 'triste';
+      if (state.hunger >= 4 && state.happiness >= 4 && state.poopCount === 0) return 'heureux';
       return 'normal';
     }
 
@@ -622,6 +802,17 @@
         document.getElementById('toast').textContent = ACTION_LABELS[ACTIONS[selectedIndex]];
         restartAnimLoop();
       }, duration);
+    }
+
+    function renderPoops() {
+      const layer = document.getElementById('poop-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < state.poopCount; i++) {
+        const div = document.createElement('div');
+        div.className = `poop-item poop-${i % 4}`;
+        div.textContent = '💩';
+        layer.appendChild(div);
+      }
     }
 
     function restartAnimLoop() {
@@ -653,6 +844,8 @@
     }
 
     function renderHUD() {
+      updateCanadaClockDisplay();
+
       const hungerEl = document.getElementById('hunger-hearts');
       const happyEl = document.getElementById('happy-hearts');
       hungerEl.innerHTML = '';
@@ -673,7 +866,10 @@
         el.classList.toggle('active', idx === selectedIndex);
       });
 
-      document.getElementById('lcd').classList.toggle('night', state.isSleeping);
+      const lcdEl = document.getElementById('lcd');
+      lcdEl.classList.toggle('night', state.isSleeping);
+      lcdEl.classList.toggle('ca-night', !state.isSleeping && isCanadaNightTime(new Date()));
+      renderPoops();
     }
 
     function selectNextAction() {
@@ -688,7 +884,7 @@
       const currentMood = computePassiveMood();
 
       if (state.isSleeping && action !== 'sleep') {
-        triggerMood('colere', 'ELLE DORT !', 1800);
+        triggerMood('colere', 'CHEYOU DORT !', 1800);
         return;
       }
 
@@ -700,6 +896,11 @@
       if (action === 'eat') {
         if (state.hunger < 5) {
           state.hunger = Math.min(5, state.hunger + 1);
+          state.mealsSincePoop++;
+          if (state.mealsSincePoop >= 2 && state.poopCount < 4) {
+            state.poopCount++;
+            state.mealsSincePoop = 0;
+          }
           triggerMood('heureux', 'MIAM ! +1 FAIM');
         } else {
           triggerMood('colere', 'VENTRE PLEIN !');
@@ -714,13 +915,20 @@
           triggerMood('joueur', gain === 2 ? 'SUPER JOIE ! +2' : 'OUAF ! +1 JOIE', 3200);
         }
       } else if (action === 'clean') {
-        state.happiness = Math.min(5, state.happiness + 1);
-        triggerMood('douche', 'TOUTE PROPRE !');
+        if (state.poopCount > 0) {
+          state.poopCount = 0;
+          state.happiness = Math.min(5, state.happiness + 1);
+          triggerMood('douche', 'CACA NETTOYÉ !');
+        } else {
+          state.happiness = Math.min(5, state.happiness + 1);
+          triggerMood('douche', 'TOUTE PROPRE !');
+        }
       } else if (action === 'heal') {
         if (state.isSick) {
           state.isSick = false;
+          state.poopCount = Math.max(0, state.poopCount - 1);
           state.energy = Math.min(8, state.energy + 2);
-          triggerMood('heureux', 'GUÉRIE !');
+          triggerMood('heureux', 'CHEYOU GUÉRIE !');
         } else {
           triggerMood('surpris', 'PAS MALADE !', 1600);
         }
@@ -783,6 +991,7 @@
       state = getDefaultState();
       tempMood = null;
       selectedIndex = 0;
+      absenceSummary = null;
       saveState();
       playMoodSound('back');
       document.getElementById('toast').textContent = 'RÉINITIALISÉ';
@@ -791,13 +1000,17 @@
     });
 
     setInterval(() => {
+      const caNight = isCanadaNightTime(new Date());
       if (state.isSleeping) {
         state.energy = Math.min(8, state.energy + 1);
       } else {
-        if (Math.random() < 0.35) state.hunger = Math.max(0, state.hunger - 1);
-        if (Math.random() < 0.35) state.happiness = Math.max(0, state.happiness - 1);
-        if (Math.random() < 0.25) state.energy = Math.max(0, state.energy - 1);
-        if ((state.hunger === 0 || state.energy === 0) && Math.random() < 0.2) {
+        if (Math.random() < (caNight ? 0.18 : 0.35)) state.hunger = Math.max(0, state.hunger - 1);
+        if (Math.random() < (caNight ? 0.18 : 0.35)) state.happiness = Math.max(0, state.happiness - 1);
+        if (Math.random() < (caNight ? 0.12 : 0.25)) state.energy = Math.max(0, state.energy - 1);
+        if (state.poopCount > 0 && Math.random() < 0.3) {
+          state.happiness = Math.max(0, state.happiness - 1);
+        }
+        if ((state.hunger === 0 || state.energy === 0 || state.poopCount >= 4) && Math.random() < 0.2) {
           state.isSick = true;
         }
       }
@@ -806,8 +1019,12 @@
       restartAnimLoop();
     }, 30000);
 
+    applyOfflineLife();
     renderHUD();
     restartAnimLoop();
+    if (absenceSummary) {
+      document.getElementById('toast').textContent = absenceSummary;
+    }
   </script>
 </body>
 </html>
