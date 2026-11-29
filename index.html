@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Tamagotchi Rétro</title>
+  <style>
+    :root {
+      --lcd-bg: #889b7c;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0d1117;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100dvh;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+    }
+
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: #0d1117;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.35s ease;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .splash-screen img {
+      width: min(88vw, 480px);
+      max-height: 82dvh;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .splash-hint {
+      margin-top: 12px;
+      color: #98a888;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .console-wrapper {
+      position: relative;
+      width: min(100vw, 56.25dvh);
+      height: min(177.78vw, 100dvh);
+      background-image: url('assets/background/shell.png');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+
+    .status-overlay {
+      position: absolute;
+      top: 25.2%;
+      left: 22.5%;
+      width: 56%;
+      height: 3.2%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1%;
+    }
+
+    .stat-group {
+      display: flex;
+      gap: 2px;
+      font-size: clamp(9px, 2.3vw, 13px);
+      font-weight: bold;
+    }
+
+    .heart-full { color: #e63946; }
+    .heart-empty { color: #2b2d42; }
+
+    .energy-bar {
+      width: 28%;
+      height: 75%;
+      border: 1.5px solid #1d1e2c;
+      background: #e9ecef;
+      display: flex;
+      padding: 1px;
+      gap: 1px;
+    }
+
+    .energy-tick {
+      flex: 1;
+      background: #f4a261;
+    }
+    .energy-tick.off {
+      background: transparent;
+    }
+
+    .lcd-screen {
+      position: absolute;
+      top: 33.4%;
+      left: 25.5%;
+      width: 49.5%;
+      height: 31.8%;
+      background-color: var(--lcd-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2%;
+      border-radius: 4px;
+      transition: filter 0.3s ease;
+    }
+
+    .lcd-screen.night {
+      filter: brightness(0.45) contrast(1.2);
+    }
+
+    .menu-bar {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 16%;
+      border-bottom: 2px dashed rgba(26, 36, 20, 0.25);
+    }
+
+    .menu-item {
+      font-size: clamp(11px, 3.2vw, 17px);
+      opacity: 0.45;
+      filter: grayscale(100%) contrast(200%);
+      padding: 2px 3px;
+      border-radius: 3px;
+    }
+
+    .menu-item.active {
+      opacity: 1;
+      background: rgba(26, 36, 20, 0.2);
+      transform: scale(1.15);
+    }
+
+    .sprite-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background-color: var(--lcd-bg);
+    }
+
+    .sprite-stage img {
+      width: 92%;
+      height: 92%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: transparent;
+      /* Fondu progressif doux avant les bords de l'image pour supprimer la ligne/cadre */
+      -webkit-mask-image: radial-gradient(ellipse 56% 56% at 50% 52%, #000 48%, rgba(0, 0, 0, 0) 86%);
+      mask-image: radial-gradient(ellipse 56% 56% at 50% 52%, #000 48%, rgba(0, 0, 0, 0) 86%);
+    }
+
+    .mood-badge {
+      position: absolute;
+      top: 6%;
+      right: 7%;
+      font-size: clamp(12px, 3.6vw, 18px);
+      font-weight: bold;
+      color: #1a2414;
+      filter: grayscale(100%) contrast(220%);
+      animation: badgePulse 0.9s infinite steps(2);
+      pointer-events: none;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50% { transform: translateY(-2px); opacity: 0.65; }
+    }
+
+    .anim-bounce { animation: bounceStep 1s infinite steps(2); }
+    .anim-shiver { animation: shiverStep 0.25s infinite steps(2); }
+    .anim-slow   { animation: slowStep 1.8s infinite steps(2); }
+    .anim-none   { animation: none; }
+
+    @keyframes bounceStep {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes shiverStep {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(2px); }
+    }
+
+    @keyframes slowStep {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(2px); }
+    }
+
+    .status-toast {
+      text-align: center;
+      font-size: clamp(9px, 2.4vw, 12px);
+      font-weight: bold;
+      color: #1a2414;
+      height: 12%;
+      letter-spacing: 0.5px;
+    }
+
+    .hw-btn {
+      position: absolute;
+      width: 13%;
+      height: 7.5%;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hw-btn:active {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    #btn-a { top: 72.8%; left: 27.5%; }
+    #btn-b { top: 76.2%; left: 43.8%; }
+    #btn-c { top: 72.5%; left: 60.2%; }
+  </style>
+</head>
+<body>
+
+  <div class="splash-screen" id="splash">
+    <img src="assets/accueil/cheyou.png" alt="Accueil" />
+    <div class="splash-hint" id="splash-hint">CHARGEMENT...</div>
+  </div>
+
+  <div class="console-wrapper">
+    <div class="status-overlay">
+      <div class="stat-group" id="hunger-hearts"></div>
+      <div class="stat-group" id="happy-hearts"></div>
+      <div class="energy-bar" id="energy-bar"></div>
+    </div>
+
+    <div class="lcd-screen" id="lcd">
+      <div class="menu-bar" id="menu-bar">
+        <div class="menu-item active" data-action="eat" title="Nourrir">🍖</div>
+        <div class="menu-item" data-action="play" title="Jouer">🎾</div>
+        <div class="menu-item" data-action="clean" title="Laver">🚿</div>
+        <div class="menu-item" data-action="heal" title="Soigner">💊</div>
+        <div class="menu-item" data-action="sleep" title="Dormir">💤</div>
+      </div>
+
+      <div class="sprite-stage">
+        <img id="pet-sprite" class="anim-bounce" src="assets/frames/normal.png" alt="Chienne Tamagotchi" />
+        <div class="mood-badge" id="mood-badge"></div>
+      </div>
+
+      <div class="status-toast" id="toast">PRÊT</div>
+    </div>
+
+    <button class="hw-btn" id="btn-a" aria-label="Bouton A - Sélectionner"></button>
+    <button class="hw-btn" id="btn-b" aria-label="Bouton B - Valider"></button>
+    <button class="hw-btn" id="btn-c" aria-label="Bouton C - Annuler"></button>
+  </div>
+
+  <script>
+    const splashEl = document.getElementById('splash');
+    const splashHint = document.getElementById('splash-hint');
+    const barkAudio = new Audio('assets/accueil/aboiements.wav');
+    barkAudio.preload = 'auto';
+
+    function tryPlayBark() {
+      barkAudio.currentTime = 0;
+      barkAudio.play().catch(() => {
+        splashHint.textContent = 'TOUCHEZ POUR LE SON';
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      tryPlayBark();
+    });
+
+    splashEl.addEventListener('click', () => {
+      if (barkAudio.paused) {
+        tryPlayBark();
+      }
+    });
+
+    setTimeout(() => {
+      barkAudio.pause();
+      barkAudio.currentTime = 0;
+      splashEl.classList.add('hidden');
+      setTimeout(() => splashEl.remove(), 400);
+    }, 4000);
+
+    const MOOD_CONFIG = {
+      normal: {
+        frames: ['assets/frames/normal.png'],
+        interval: 900,
+        motion: 'anim-bounce',
+        badge: ''
+      },
+      heureux: {
+        frames: ['assets/frames/heureux0.png', 'assets/frames/heureux1.png'],
+        interval: 550,
+        motion: 'anim-bounce',
+        badge: '♪'
+      },
+      joueur: {
+        frames: [
+          'assets/frames/joueur0.png',
+          'assets/frames/joueur1.png',
+          'assets/frames/joueur2.png',
+          'assets/frames/joueur3.png'
+        ],
+        interval: 420,
+        motion: 'anim-none',
+        badge: '✦'
+      },
+      douche: {
+        frames: ['assets/frames/douche.png'],
+        interval: 500,
+        motion: 'anim-slow',
+        badge: '💧'
+      },
+      malade: {
+        frames: ['assets/frames/malade.png'],
+        interval: 900,
+        motion: 'anim-slow',
+        badge: '+'
+      },
+      surpris: {
+        frames: ['assets/frames/surpris.png'],
+        interval: 600,
+        motion: 'anim-bounce',
+        badge: '!'
+      },
+      fatigue: {
+        frames: ['assets/frames/fatigue.png'],
+        interval: 900,
+        motion: 'anim-slow',
+        badge: 'Zzz'
+      },
+      faim: {
+        frames: ['assets/frames/faim0.png'],
+        interval: 700,
+        motion: 'anim-bounce',
+        badge: '?'
+      },
+      triste: {
+        frames: ['assets/frames/triste.png'],
+        interval: 800,
+        motion: 'anim-slow',
+        badge: '☁'
+      },
+      froid: {
+        frames: ['assets/frames/froid.png'],
+        interval: 300,
+        motion: 'anim-shiver',
+        badge: '❄'
+      },
+      colere: {
+        frames: ['assets/frames/colere0.png', 'assets/frames/colere1.png'],
+        interval: 650,
+        motion: 'anim-none',
+        badge: '💢'
+      }
+    };
+
+    const ACTIONS = ['eat', 'play', 'clean', 'heal', 'sleep'];
+    const ACTION_LABELS = {
+      eat: 'NOURRIR',
+      play: 'JOUER',
+      clean: 'DOUCHE',
+      heal: 'SOIGNER',
+      sleep: 'LUMIÈRE'
+    };
+
+    let state = JSON.parse(localStorage.getItem('tama_dog_moods_v3')) || {
+      hunger: 3,
+      happiness: 3,
+      energy: 6,
+      isSleeping: false,
+      isSick: false,
+      lastUpdate: Date.now()
+    };
+
+    let selectedIndex = 0;
+    let tempMood = null;
+    let frameIdx = 0;
+    let animTimer = null;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, duration, delay = 0, type = 'square') {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const start = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.05, start);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + duration);
+    }
+
+    function playMoodSound(moodOrEvent) {
+      switch (moodOrEvent) {
+        case 'nav':
+          playTone(760, 0.05);
+          break;
+        case 'back':
+          playTone(500, 0.06);
+          break;
+        case 'heureux':
+        case 'joueur':
+          playTone(780, 0.07, 0);
+          playTone(1040, 0.09, 0.08);
+          break;
+        case 'douche':
+          playTone(660, 0.06, 0);
+          playTone(880, 0.08, 0.07);
+          break;
+        case 'surpris':
+          playTone(1240, 0.08, 0);
+          break;
+        case 'colere':
+          playTone(250, 0.08, 0);
+          playTone(210, 0.1, 0.09);
+          break;
+        case 'triste':
+        case 'faim':
+        case 'froid':
+        case 'malade':
+        case 'fatigue':
+          playTone(320, 0.12, 0);
+          break;
+        default:
+          playTone(880, 0.06);
+      }
+    }
+
+    function saveState() {
+      state.lastUpdate = Date.now();
+      localStorage.setItem('tama_dog_moods_v3', JSON.stringify(state));
+    }
+
+    function applyElapsedTime() {
+      const elapsedMinutes = Math.floor((Date.now() - state.lastUpdate) / 60000);
+      if (elapsedMinutes >= 5) {
+        const ticks = Math.floor(elapsedMinutes / 5);
+        state.hunger = Math.max(0, state.hunger - ticks);
+        state.happiness = Math.max(0, state.happiness - ticks);
+        if (state.isSleeping) {
+          state.energy = Math.min(8, state.energy + ticks * 2);
+        } else {
+          state.energy = Math.max(0, state.energy - ticks);
+        }
+        if (state.hunger === 0 && state.happiness === 0) state.isSick = true;
+        saveState();
+      }
+    }
+
+    function computePassiveMood() {
+      if (tempMood) return tempMood;
+      if (state.isSleeping) return 'fatigue';
+      if (state.isSick) return 'malade';
+      if (state.energy <= 1) return 'froid';
+      if (state.hunger <= 1) return 'faim';
+      if (state.happiness <= 1) return 'triste';
+      if (state.hunger >= 4 && state.happiness >= 4) return 'heureux';
+      return 'normal';
+    }
+
+    function triggerMood(moodKey, label, duration = 2600) {
+      tempMood = moodKey;
+      frameIdx = 0;
+      document.getElementById('toast').textContent = label;
+      playMoodSound(moodKey);
+      restartAnimLoop();
+      clearTimeout(triggerMood._t);
+      triggerMood._t = setTimeout(() => {
+        tempMood = null;
+        frameIdx = 0;
+        document.getElementById('toast').textContent = ACTION_LABELS[ACTIONS[selectedIndex]];
+        restartAnimLoop();
+      }, duration);
+    }
+
+    function restartAnimLoop() {
+      clearInterval(animTimer);
+      const moodKey = computePassiveMood();
+      const cfg = MOOD_CONFIG[moodKey] || MOOD_CONFIG.normal;
+      const img = document.getElementById('pet-sprite');
+      const badge = document.getElementById('mood-badge');
+
+      img.className = cfg.motion;
+      badge.textContent = cfg.badge || '';
+      badge.style.display = cfg.badge ? 'block' : 'none';
+
+      const applyFrame = () => {
+        img.src = cfg.frames[frameIdx % cfg.frames.length];
+        frameIdx++;
+      };
+
+      applyFrame();
+      if (cfg.frames.length > 1) {
+        animTimer = setInterval(applyFrame, cfg.interval);
+      }
+    }
+
+    function renderHUD() {
+      const hungerEl = document.getElementById('hunger-hearts');
+      const happyEl = document.getElementById('happy-hearts');
+      hungerEl.innerHTML = '';
+      happyEl.innerHTML = '';
+
+      for (let i = 0; i < 5; i++) {
+        hungerEl.innerHTML += `<span class="${i < state.hunger ? 'heart-full' : 'heart-empty'}">♥</span>`;
+        happyEl.innerHTML += `<span class="${i < state.happiness ? 'heart-full' : 'heart-empty'}">♥</span>`;
+      }
+
+      const energyEl = document.getElementById('energy-bar');
+      energyEl.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        energyEl.innerHTML += `<div class="energy-tick ${i < state.energy ? '' : 'off'}"></div>`;
+      }
+
+      document.querySelectorAll('.menu-item').forEach((el, idx) => {
+        el.classList.toggle('active', idx === selectedIndex);
+      });
+
+      document.getElementById('lcd').classList.toggle('night', state.isSleeping);
+    }
+
+    document.getElementById('btn-a').addEventListener('click', () => {
+      playMoodSound('nav');
+      selectedIndex = (selectedIndex + 1) % ACTIONS.length;
+      document.getElementById('toast').textContent = ACTION_LABELS[ACTIONS[selectedIndex]];
+      renderHUD();
+    });
+
+    document.getElementById('btn-b').addEventListener('click', () => {
+      const action = ACTIONS[selectedIndex];
+      const currentMood = computePassiveMood();
+
+      if (state.isSleeping && action !== 'sleep') {
+        triggerMood('colere', 'ELLE DORT !', 1800);
+        return;
+      }
+
+      if (state.isSick && action !== 'heal' && action !== 'sleep') {
+        triggerMood('malade', 'BESOIN DE SOINS', 1800);
+        return;
+      }
+
+      if (action === 'eat') {
+        if (state.hunger < 5) {
+          state.hunger = Math.min(5, state.hunger + 1);
+          triggerMood('heureux', 'MIAM ! +1 FAIM');
+        } else {
+          triggerMood('colere', 'VENTRE PLEIN !');
+        }
+      } else if (action === 'play') {
+        if (state.energy <= 1) {
+          triggerMood('froid', 'TROP FROIDE');
+        } else {
+          const gain = currentMood === 'heureux' ? 2 : 1;
+          state.happiness = Math.min(5, state.happiness + gain);
+          state.energy = Math.max(0, state.energy - 1);
+          triggerMood('joueur', gain === 2 ? 'SUPER JOIE ! +2' : 'OUAF ! +1 JOIE', 3200);
+        }
+      } else if (action === 'clean') {
+        state.happiness = Math.min(5, state.happiness + 1);
+        triggerMood('douche', 'TOUTE PROPRE !');
+      } else if (action === 'heal') {
+        if (state.isSick) {
+          state.isSick = false;
+          state.energy = Math.min(8, state.energy + 2);
+          triggerMood('heureux', 'GUÉRIE !');
+        } else {
+          triggerMood('surpris', 'PAS MALADE !', 1600);
+        }
+      } else if (action === 'sleep') {
+        const wasSleeping = state.isSleeping;
+        state.isSleeping = !state.isSleeping;
+        if (wasSleeping) {
+          triggerMood('surpris', 'RÉVEILLÉE !', 1500);
+        } else {
+          playMoodSound('fatigue');
+          document.getElementById('toast').textContent = 'BONNE NUIT...';
+        }
+      }
+
+      saveState();
+      renderHUD();
+      restartAnimLoop();
+    });
+
+    document.getElementById('btn-c').addEventListener('click', () => {
+      playMoodSound('back');
+      selectedIndex = 0;
+      document.getElementById('toast').textContent = ACTION_LABELS[ACTIONS[selectedIndex]];
+      renderHUD();
+    });
+
+    setInterval(() => {
+      if (state.isSleeping) {
+        state.energy = Math.min(8, state.energy + 1);
+      } else {
+        if (Math.random() < 0.35) state.hunger = Math.max(0, state.hunger - 1);
+        if (Math.random() < 0.35) state.happiness = Math.max(0, state.happiness - 1);
+        if (Math.random() < 0.25) state.energy = Math.max(0, state.energy - 1);
+        if ((state.hunger === 0 || state.energy === 0) && Math.random() < 0.2) {
+          state.isSick = true;
+        }
+      }
+      saveState();
+      renderHUD();
+      restartAnimLoop();
+    }, 30000);
+
+    applyElapsedTime();
+    renderHUD();
+    restartAnimLoop();
+  </script>
+</body>
+</html>
