@@ -8,6 +8,7 @@
   <style>
     :root {
       --lcd-bg: #889b7c;
+      --hud-pill-bg: rgba(216, 222, 246, 0.94);
     }
 
     * {
@@ -28,46 +29,64 @@
       overflow: hidden;
     }
 
+    /* Écran d'accueil visible dès le chargement (4 secondes) */
     .splash-screen {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background-color: #0d1117;
+      z-index: 999;
+      background-color: #161b22;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      transition: opacity 0.35s ease;
+      padding: 16px;
+      text-align: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.3s ease;
     }
 
     .splash-screen.hidden {
       opacity: 0;
       pointer-events: none;
+      visibility: hidden;
     }
 
     .splash-screen img {
-      width: min(88vw, 480px);
-      max-height: 82dvh;
+      display: block;
+      width: min(92vw, 520px);
+      max-height: 76dvh;
       object-fit: contain;
       image-rendering: pixelated;
     }
 
     .splash-hint {
       margin-top: 12px;
-      color: #98a888;
+      color: #c9d1d9;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .splash-skip {
+      margin-top: 10px;
+      background: #238636;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
       font-size: 12px;
-      letter-spacing: 1px;
+      font-family: inherit;
+      cursor: pointer;
     }
 
     .console-wrapper {
       position: relative;
-      width: min(100vw, 56.25dvh);
-      height: min(177.78vw, 100dvh);
+      width: min(98vw, 56.25dvh);
+      height: min(174.22vw, 100dvh);
       background-color: #161b22;
       overflow: hidden;
     }
 
-    /* Image de contour du boîtier en arrière-plan */
     .console-shell-img {
       position: absolute;
       inset: 0;
@@ -80,41 +99,62 @@
 
     .status-overlay {
       position: absolute;
-      top: 25.2%;
-      left: 22.5%;
-      width: 56%;
-      height: 3.2%;
+      top: 23.6%;
+      left: 20.5%;
+      width: 59%;
+      height: 2.8%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 1%;
+      gap: 2%;
       z-index: 2;
+      pointer-events: none;
     }
 
     .stat-group {
+      flex: 1;
+      height: 100%;
       display: flex;
+      justify-content: center;
+      align-items: center;
       gap: 2px;
-      font-size: clamp(9px, 2.3vw, 13px);
+      background: var(--hud-pill-bg);
+      border-radius: 5px;
+      font-size: clamp(9px, 2.2vw, 13px);
       font-weight: bold;
+      line-height: 1;
     }
 
     .heart-full { color: #e63946; }
-    .heart-empty { color: #2b2d42; }
+    .heart-empty { color: #8d99ae; }
+
+    .energy-box {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 4%;
+      background: var(--hud-pill-bg);
+      border-radius: 5px;
+    }
 
     .energy-bar {
-      width: 28%;
-      height: 75%;
+      width: 100%;
+      height: 62%;
       border: 1.5px solid #1d1e2c;
-      background: #e9ecef;
+      background: #eef1f7;
       display: flex;
       padding: 1px;
       gap: 1px;
+      border-radius: 2px;
     }
 
     .energy-tick {
       flex: 1;
       background: #f4a261;
     }
+
     .energy-tick.off {
       background: transparent;
     }
@@ -132,7 +172,7 @@
       padding: 2%;
       border-radius: 4px;
       transition: filter 0.3s ease;
-      z-index: 2;
+      z-index: 3;
     }
 
     .lcd-screen.night {
@@ -143,21 +183,25 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
-      height: 16%;
+      height: 17%;
       border-bottom: 2px dashed rgba(26, 36, 20, 0.25);
+      position: relative;
+      z-index: 4;
     }
 
     .menu-item {
-      font-size: clamp(11px, 3.2vw, 17px);
+      font-size: clamp(13px, 3.8vw, 20px);
       opacity: 0.45;
       filter: grayscale(100%) contrast(200%);
-      padding: 2px 3px;
+      padding: 2px 4px;
       border-radius: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
     }
 
     .menu-item.active {
       opacity: 1;
-      background: rgba(26, 36, 20, 0.2);
+      background: rgba(26, 36, 20, 0.22);
       transform: scale(1.15);
     }
 
@@ -169,11 +213,12 @@
       align-items: center;
       overflow: hidden;
       background-color: var(--lcd-bg);
+      pointer-events: none;
     }
 
     .sprite-stage img {
-      width: 92%;
-      height: 92%;
+      width: 94%;
+      height: 94%;
       object-fit: contain;
       image-rendering: pixelated;
       background: transparent;
@@ -185,12 +230,11 @@
       position: absolute;
       top: 6%;
       right: 7%;
-      font-size: clamp(12px, 3.6vw, 18px);
+      font-size: clamp(13px, 4vw, 20px);
       font-weight: bold;
       color: #1a2414;
       filter: grayscale(100%) contrast(220%);
       animation: badgePulse 0.9s infinite steps(2);
-      pointer-events: none;
     }
 
     @keyframes badgePulse {
@@ -220,38 +264,68 @@
 
     .status-toast {
       text-align: center;
-      font-size: clamp(9px, 2.4vw, 12px);
+      font-size: clamp(10px, 2.7vw, 14px);
       font-weight: bold;
       color: #1a2414;
-      height: 12%;
+      height: 13%;
       letter-spacing: 0.5px;
+      pointer-events: none;
     }
 
     .hw-btn {
       position: absolute;
-      width: 13%;
-      height: 7.5%;
+      width: 16.5%;
+      height: 9.5%;
       border-radius: 50%;
-      background: transparent;
-      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
       cursor: pointer;
-      z-index: 3;
+      z-index: 15;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background-color 0.08s ease;
     }
 
-    .hw-btn:active {
-      background: rgba(255, 255, 255, 0.25);
+    .hw-btn:active,
+    .hw-btn.pressed {
+      background: rgba(255, 255, 255, 0.42);
+      transform: scale(0.92);
     }
 
-    #btn-a { top: 72.8%; left: 27.5%; }
-    #btn-b { top: 76.2%; left: 43.8%; }
-    #btn-c { top: 72.5%; left: 60.2%; }
+    #btn-a { top: 72.0%; left: 25.8%; }
+    #btn-b { top: 75.5%; left: 41.8%; }
+    #btn-c { top: 71.8%; left: 58.5%; }
+
+    .reset-btn {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
+      background: rgba(22, 27, 34, 0.8);
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
+  <button type="button" class="reset-btn" id="btn-reset" title="Réinitialiser la partie">↻ Reset</button>
+
+  <!-- Écran d'accueil (4 secondes) -->
   <div class="splash-screen" id="splash">
-    <img src="assets/accueil/cheyou.png" alt="Accueil" />
-    <div class="splash-hint" id="splash-hint">CHARGEMENT...</div>
+    <img
+      id="splash-img"
+      src="assets/accueil/Cheyou.png"
+      alt="Accueil Cheyou"
+      onload="handleSplashImgLoad()"
+      onerror="handleSplashImgError()"
+    />
+    <div class="splash-hint" id="splash-hint">BIENVENUE...</div>
+    <button type="button" class="splash-skip" id="btn-skip-splash">Entrer</button>
   </div>
 
   <div class="console-wrapper">
@@ -265,16 +339,18 @@
     <div class="status-overlay">
       <div class="stat-group" id="hunger-hearts"></div>
       <div class="stat-group" id="happy-hearts"></div>
-      <div class="energy-bar" id="energy-bar"></div>
+      <div class="energy-box">
+        <div class="energy-bar" id="energy-bar"></div>
+      </div>
     </div>
 
     <div class="lcd-screen" id="lcd">
       <div class="menu-bar" id="menu-bar">
-        <div class="menu-item active" data-action="eat" title="Nourrir">🍖</div>
-        <div class="menu-item" data-action="play" title="Jouer">🎾</div>
-        <div class="menu-item" data-action="clean" title="Laver">🚿</div>
-        <div class="menu-item" data-action="heal" title="Soigner">💊</div>
-        <div class="menu-item" data-action="sleep" title="Dormir">💤</div>
+        <div class="menu-item active" data-index="0" title="Nourrir">🍖</div>
+        <div class="menu-item" data-index="1" title="Jouer">🎾</div>
+        <div class="menu-item" data-index="2" title="Laver">🚿</div>
+        <div class="menu-item" data-index="3" title="Soigner">💊</div>
+        <div class="menu-item" data-index="4" title="Dormir">💤</div>
       </div>
 
       <div class="sprite-stage">
@@ -285,40 +361,69 @@
       <div class="status-toast" id="toast">PRÊT</div>
     </div>
 
-    <button class="hw-btn" id="btn-a" aria-label="Bouton A - Sélectionner"></button>
-    <button class="hw-btn" id="btn-b" aria-label="Bouton B - Valider"></button>
-    <button class="hw-btn" id="btn-c" aria-label="Bouton C - Annuler"></button>
+    <button type="button" class="hw-btn" id="btn-a" aria-label="Bouton A"></button>
+    <button type="button" class="hw-btn" id="btn-b" aria-label="Bouton B"></button>
+    <button type="button" class="hw-btn" id="btn-c" aria-label="Bouton C"></button>
   </div>
 
   <script>
     const splashEl = document.getElementById('splash');
     const splashHint = document.getElementById('splash-hint');
-    const barkAudio = new Audio('assets/accueil/aboiements.wav');
-    barkAudio.preload = 'auto';
+    let splashClosed = false;
 
-    function tryPlayBark() {
-      barkAudio.currentTime = 0;
-      barkAudio.play().catch(() => {
-        splashHint.textContent = 'TOUCHEZ POUR LE SON';
-      });
+    function handleSplashImgLoad() {
+      splashHint.textContent = 'BIENVENUE !';
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      tryPlayBark();
+    function handleSplashImgError() {
+      splashHint.textContent = 'Erreur : fichier assets/accueil/Cheyou.png non chargé';
+    }
+
+    function closeSplash() {
+      if (splashClosed) return;
+      splashClosed = true;
+      try {
+        if (barkAudio) {
+          barkAudio.pause();
+          barkAudio.currentTime = 0;
+        }
+      } catch (e) {}
+      splashEl.classList.add('hidden');
+      setTimeout(() => {
+        if (splashEl && splashEl.parentNode) {
+          splashEl.remove();
+        }
+      }, 350);
+    }
+
+    let barkAudio = null;
+    try {
+      barkAudio = new Audio('assets/accueil/aboiements.wav');
+      barkAudio.preload = 'auto';
+      barkAudio.play().catch(() => {
+        splashHint.textContent = 'Touchez "Entrer" pour le son';
+      });
+    } catch (e) {}
+
+    document.getElementById('btn-skip-splash').addEventListener('click', (e) => {
+      e.stopPropagation();
+      try {
+        if (barkAudio && barkAudio.paused) {
+          barkAudio.play().catch(() => {});
+        }
+      } catch (err) {}
+      closeSplash();
     });
 
     splashEl.addEventListener('click', () => {
-      if (barkAudio.paused) {
-        tryPlayBark();
-      }
+      try {
+        if (barkAudio && barkAudio.paused) {
+          barkAudio.play().catch(() => {});
+        }
+      } catch (e) {}
     });
 
-    setTimeout(() => {
-      barkAudio.pause();
-      barkAudio.currentTime = 0;
-      splashEl.classList.add('hidden');
-      setTimeout(() => splashEl.remove(), 400);
-    }, 4000);
+    setTimeout(closeSplash, 4000);
 
     const MOOD_CONFIG = {
       normal: {
@@ -403,34 +508,51 @@
       sleep: 'LUMIÈRE'
     };
 
-    let state = JSON.parse(localStorage.getItem('tama_dog_moods_v3')) || {
-      hunger: 3,
-      happiness: 3,
-      energy: 6,
-      isSleeping: false,
-      isSick: false,
-      lastUpdate: Date.now()
-    };
+    function getDefaultState() {
+      return {
+        hunger: 3,
+        happiness: 3,
+        energy: 6,
+        isSleeping: false,
+        isSick: false,
+        lastUpdate: Date.now()
+      };
+    }
+
+    let state = getDefaultState();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('tama_dog_moods_v6'));
+      if (saved && typeof saved === 'object') {
+        state = { ...getDefaultState(), ...saved };
+      }
+    } catch (e) {}
 
     let selectedIndex = 0;
     let tempMood = null;
     let frameIdx = 0;
     let animTimer = null;
+    let audioCtx = null;
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playTone(freq, duration, delay = 0, type = 'square') {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const start = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.05, start);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(start);
-      osc.stop(start + duration);
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const start = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.05, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      } catch (e) {}
     }
 
     function playMoodSound(moodOrEvent) {
@@ -471,23 +593,9 @@
 
     function saveState() {
       state.lastUpdate = Date.now();
-      localStorage.setItem('tama_dog_moods_v3', JSON.stringify(state));
-    }
-
-    function applyElapsedTime() {
-      const elapsedMinutes = Math.floor((Date.now() - state.lastUpdate) / 60000);
-      if (elapsedMinutes >= 5) {
-        const ticks = Math.floor(elapsedMinutes / 5);
-        state.hunger = Math.max(0, state.hunger - ticks);
-        state.happiness = Math.max(0, state.happiness - ticks);
-        if (state.isSleeping) {
-          state.energy = Math.min(8, state.energy + ticks * 2);
-        } else {
-          state.energy = Math.max(0, state.energy - ticks);
-        }
-        if (state.hunger === 0 && state.happiness === 0) state.isSick = true;
-        saveState();
-      }
+      try {
+        localStorage.setItem('tama_dog_moods_v6', JSON.stringify(state));
+      } catch (e) {}
     }
 
     function computePassiveMood() {
@@ -524,6 +632,12 @@
       const badge = document.getElementById('mood-badge');
 
       img.className = cfg.motion;
+      img.onerror = () => {
+        if (!img.src.endsWith('normal.png')) {
+          img.src = 'assets/frames/normal.png';
+        }
+      };
+
       badge.textContent = cfg.badge || '';
       badge.style.display = cfg.badge ? 'block' : 'none';
 
@@ -562,14 +676,14 @@
       document.getElementById('lcd').classList.toggle('night', state.isSleeping);
     }
 
-    document.getElementById('btn-a').addEventListener('click', () => {
+    function selectNextAction() {
       playMoodSound('nav');
       selectedIndex = (selectedIndex + 1) % ACTIONS.length;
       document.getElementById('toast').textContent = ACTION_LABELS[ACTIONS[selectedIndex]];
       renderHUD();
-    });
+    }
 
-    document.getElementById('btn-b').addEventListener('click', () => {
+    function executeSelectedAction() {
       const action = ACTIONS[selectedIndex];
       const currentMood = computePassiveMood();
 
@@ -624,13 +738,56 @@
       saveState();
       renderHUD();
       restartAnimLoop();
-    });
+    }
 
-    document.getElementById('btn-c').addEventListener('click', () => {
+    function resetToFirstAction() {
       playMoodSound('back');
       selectedIndex = 0;
       document.getElementById('toast').textContent = ACTION_LABELS[ACTIONS[selectedIndex]];
       renderHUD();
+    }
+
+    function bindButton(id, fn) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('pointerdown', () => btn.classList.add('pressed'));
+      btn.addEventListener('pointerup', () => btn.classList.remove('pressed'));
+      btn.addEventListener('pointerleave', () => btn.classList.remove('pressed'));
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        fn();
+      });
+    }
+
+    bindButton('btn-a', selectNextAction);
+    bindButton('btn-b', executeSelectedAction);
+    bindButton('btn-c', resetToFirstAction);
+
+    document.querySelectorAll('.menu-item').forEach((item) => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(item.dataset.index);
+        if (Number.isNaN(idx)) return;
+        if (selectedIndex === idx) {
+          executeSelectedAction();
+        } else {
+          selectedIndex = idx;
+          playMoodSound('nav');
+          document.getElementById('toast').textContent = ACTION_LABELS[ACTIONS[selectedIndex]];
+          renderHUD();
+        }
+      });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state = getDefaultState();
+      tempMood = null;
+      selectedIndex = 0;
+      saveState();
+      playMoodSound('back');
+      document.getElementById('toast').textContent = 'RÉINITIALISÉ';
+      renderHUD();
+      restartAnimLoop();
     });
 
     setInterval(() => {
@@ -649,7 +806,6 @@
       restartAnimLoop();
     }, 30000);
 
-    applyElapsedTime();
     renderHUD();
     restartAnimLoop();
   </script>
